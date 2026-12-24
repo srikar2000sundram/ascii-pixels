@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Add your words</title>
+<meta name="description" content="Add one line. Everyone's words together become a picture.">
+<meta property="og:title" content="Add your words">
+<meta property="og:description" content="Add one line. Everyone's words together become a picture.">
+<meta name="theme-color" content="#08090b">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="join">
+  <h1 id="title" dir="auto">Add your words</h1>
+  <p id="about">Everyone adds one line. Together, the words become a picture.</p>
+  <div id="form" class="write" hidden>
+    <label for="text">Your line</label>
+    <input id="text" type="text" dir="auto" maxlength="60" placeholder="A memory, a wish, a joke" autocomplete="off">
+    <label for="by">Your name, if you like</label>
+    <input id="by" type="text" dir="auto" maxlength="30" autocomplete="off">
+    <button id="send" class="main">Add my words</button>
+    <p>The person who invited you will see this, and it may appear in the picture.</p>
+  </div>
+  <p id="said" role="status"></p>
+</main>
+<script src="js/join.js"></script>
+</body>
+</html>

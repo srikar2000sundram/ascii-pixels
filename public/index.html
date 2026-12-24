@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Nothing may leave the page: connect-src 'none' means a photo cannot be uploaded anywhere, even by mistake. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- connect-src 'self': the page can talk to this site only, and does so only for short links and friends' words. A photo cannot reach any other place, even by mistake. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ASCII Pixels: your words fly in and become your photo</title>
-<meta name="description" content="Choose a photo, type a name or a message, and watch your words fly in and build the picture. Download it as a video, a picture or a website. Your photo never leaves your device.">
+<meta name="description" content="Choose a photo, type a name or a message, and watch your words fly in and build the picture. Download it as a video, a picture or a website. Your photo stays on your device unless you choose to make a short link.">
 <meta name="theme-color" content="#08090b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd60a' d='M0 0h8v8H0z'/%3E%3Cpath fill='%2308090b' d='M1 5h2V3h2V1h2v6H1z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/fonts.css">
@@ -17,14 +17,30 @@
   <section class="work" aria-label="Your picture">
     <canvas id="stage" role="img" aria-label="Preview"></canvas>
     <p id="broken" hidden>This browser cannot draw the letters. Please open the page in a recent version of Chrome, Edge, Safari or Firefox.</p>
+    <div id="gate" aria-hidden="true" hidden><b dir="auto"></b><span dir="auto"></span></div>
     <button id="replay">Replay</button>
   </section>
 
   <section class="side" aria-label="Controls">
     <h1>ASCII Pixels</h1>
-    <p class="intro">Your words fly in and become your photo. Both stay on your device.</p>
+    <p class="intro">Your words fly in and become your photo. Both stay on your device<span id="unless" hidden> unless you make a short link</span>.</p>
+    <div id="views" class="views" role="radiogroup" aria-label="Show">
+      <label><input type="radio" name="view" value="make" checked>Your picture</label><label><input type="radio" name="view" value="design">Design</label>
+    </div>
+    <div id="make" class="view">
+    <div class="write">
+      <label for="to">Who is it for?</label>
+      <input id="to" type="text" dir="auto" maxlength="40" placeholder="Their name" autocomplete="off" spellcheck="false" aria-describedby="to-help">
+      <p id="to-help">Type it and watch it become the picture.</p>
+      <div id="occasions" class="pills" role="radiogroup" aria-label="Occasion"></div>
+    </div>
     <button id="choose" class="main">Choose a photo</button>
     <input id="file" type="file" accept="image/*" hidden>
+    <div id="photos" hidden>
+      <div id="thumbs" role="group" aria-label="Your photos"></div>
+      <button id="more-add">Add another photo</button><button id="more-remove" hidden>Remove this one</button>
+      <input id="more" type="file" accept="image/*" multiple hidden>
+    </div>
     <div class="write">
       <label for="words">Build it from your words</label>
       <input id="words" type="text" dir="auto" maxlength="160" placeholder="A name, a message, a song line" autocomplete="off" spellcheck="false" aria-describedby="words-help">
@@ -35,36 +51,90 @@
         <p id="centre-help">If they miss the face, click it in the picture.</p>
         <label id="reach-row" hidden><span>Face size</span><input id="reach" type="range" min="4" max="50"></label>
       </div>
-      <h2 id="t-lettering">Lettering</h2>
-      <div id="lettering" class="pills" role="radiogroup" aria-labelledby="t-lettering"></div>
+      <button id="friends-open" hidden>Ask friends for words</button>
       <label for="message">Message at the end</label>
       <input id="message" type="text" dir="auto" maxlength="120" placeholder="Happy birthday, Maya" autocomplete="off">
-      <h2>Music</h2>
-      <button id="song-add">Add a song</button>
+      <h2>Sound</h2>
+      <div id="sounds"><button id="song-add">Add a song</button><button id="voice-add">Record your voice</button></div>
       <input id="song-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden>
       <div id="song" hidden>
         <p id="song-name"></p>
         <button id="song-play">Play</button><button id="song-remove">Remove</button>
-        <label for="song-at">Starts at <span id="song-time">0:00</span></label>
+        <label id="song-from" for="song-at">Starts at <span id="song-time">0:00</span></label>
         <input id="song-at" type="range" min="0" max="100" value="0">
-        <p class="fine">Only post songs you have the right to use.</p>
+        <p id="song-fine" class="fine">Only post songs you have the right to use.</p>
       </div>
     </div>
 
-    <div class="adjust">
-      <h2 id="t-ink">Letter colour</h2>
-      <div id="inks" class="pills" role="radiogroup" aria-labelledby="t-ink"></div>
-      <h2 id="t-shape">Shape</h2>
-      <div id="shapes" class="pills" role="radiogroup" aria-labelledby="t-shape"></div>
-      <details>
-      <summary>Fine-tune</summary>
-      <label><span>Letters</span><input id="columns" type="range" min="60" max="240" step="5"></label>
-      <label><span>Photo behind</span><input id="back" type="range" min="0" max="100"></label>
-      <label><span>Brightness</span><input id="light" type="range" min="0" max="100"></label>
-      <label><span>Quiet edges</span><input id="quiet" type="range" min="0" max="100" aria-describedby="quiet-help"></label>
-      <p id="quiet-help">Click the picture to pick its brightest part.</p>
-      <label><span>Zoom</span><input id="zoom" type="range" min="100" max="400" value="100"></label>
-      </details>
+    </div>
+
+    <div class="adjust view" id="design" hidden>
+      <div class="top"><h2 id="t-design">Parts</h2><button id="undo" disabled>Undo</button><button id="reset">Reset</button><button id="surprise">Surprise me</button></div>
+      <p id="design-help">You can also click the message or the background in the picture.</p>
+      <div id="parts" class="pills" role="radiogroup" aria-labelledby="t-design"></div>
+      <div class="part" data-part="letters" data-name="Letters" role="group" aria-label="Letters" hidden>
+        <h3 id="t-lettering">Lettering</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-lettering" data-choice="lettering" data-options="Plain|Handwritten|Typewriter|Classic"></div>
+        <h3 id="t-color">Colour</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-color" data-colour="color" data-options="Photo|#ffffff White|#ffcf78 Gold|#5dffa0 Green"></div>
+        <label class="slide"><span>How many</span><input type="range" data-field="columns"></label>
+        <label class="slide"><span>Thickness</span><input type="range" data-field="weight"></label>
+        <label class="slide"><span>Shimmer</span><input type="range" data-field="glow"></label>
+        <label class="slide"><span>Brightness</span><input type="range" data-field="light" id="light"></label>
+        <label class="slide"><span>Quiet edges</span><input type="range" data-field="quiet"></label>
+        <p>Click the picture to pick its brightest part.</p>
+        <label class="check"><input id="caps" type="checkbox"><span>Capital letters</span></label>
+      </div>
+      <div class="part" data-part="person" data-name="Person" role="group" aria-label="Person" hidden>
+        <label class="check"><input id="apart" type="checkbox"><span>Make the person stand out</span></label>
+        <div id="apart-more" hidden>
+        <label class="slide"><span>How much</span><input type="range" data-field="apart"></label>
+        <label class="slide"><span>Words behind</span><input type="range" data-field="behind"></label>
+        <h3 id="t-far">Colour behind</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-far" data-colour="far" data-options="Same|#8a8f98 Grey|#4f7fd9 Blue|#b0526b Rose"></div>
+        </div>
+      </div>
+      <div class="part" data-part="ground" data-name="Background" role="group" aria-label="Background" hidden>
+        <h3 id="t-ground">Colour</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-ground" data-colour="ground" data-options="#08090b Black|#14213d Navy|#35101f Wine|#f4ecdc Paper|#ffffff White"></div>
+        <label class="slide"><span>Photo behind</span><input type="range" data-field="back"></label>
+        <label class="slide"><span>Space around</span><input type="range" data-field="pad"></label>
+      </div>
+      <div class="part" data-part="motion" data-name="Movement" role="group" aria-label="Movement" hidden>
+        <h3 id="t-start">How it begins</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-start" data-choice="start" data-options="Words fly in|From one word"></div>
+        <div id="fly">
+        <h3 id="t-from">They come from</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-from" data-choice="from" data-options="All sides|Left|Right|Above|Below"></div>
+        <label class="slide"><span>Curve</span><input type="range" data-field="swirl"></label>
+        </div>
+        <label class="slide"><span>Speed</span><input type="range" data-field="speed"></label>
+        <label class="slide"><span>Drift at the end</span><input type="range" data-field="drift"></label>
+        <label class="slide"><span>Time at the end</span><input type="range" data-field="hold"></label>
+      </div>
+      <div class="part" data-part="message" data-name="Message" role="group" aria-label="Message" hidden>
+        <h3 id="t-mplace">Place</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-mplace" data-choice="mplace" data-options="Below|Lower part|Middle"></div>
+        <h3 id="t-mcolor">Colour</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-mcolor" data-colour="mcolor" data-options="Same|#ffffff White|#ffd60a Yellow|#ff8f8f Pink"></div>
+        <h3 id="t-mfont">Its lettering</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-mfont" data-choice="mfont" data-options="Same|Plain|Handwritten|Typewriter|Classic"></div>
+        <label class="slide"><span>Size</span><input type="range" data-field="msize"></label>
+      </div>
+      <div class="part" data-part="first" data-name="First screen" role="group" aria-label="First screen" hidden>
+        <label class="field" for="site-opening">What it says</label>
+        <input id="site-opening" type="text" dir="auto" maxlength="80" value="Someone made this for you" autocomplete="off" aria-describedby="opening-help">
+        <p id="opening-help">People see this first when they open your website or link. Leave it empty to start straight away.</p>
+        <label class="field" for="site-button">Button</label>
+        <input id="site-button" type="text" dir="auto" maxlength="24" value="Open" autocomplete="off">
+        <h3 id="t-accent">Button colour</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-accent" data-colour="accent" data-options="#ffd60a Yellow|#ffffff White|#ff7a59 Coral|#6fb3ff Blue"></div>
+      </div>
+      <div class="part" data-part="frame" data-name="Frame" role="group" aria-label="Frame" hidden>
+        <h3 id="t-shape">Shape</h3>
+        <div class="pills" role="radiogroup" aria-labelledby="t-shape" data-choice="shape" data-options="Original|Square|4:5|Story|Wide"></div>
+        <label class="slide"><span>Zoom</span><input id="zoom" type="range" min="100" max="400" value="100"></label>
+      </div>
     </div>
 
     <div class="get">
@@ -77,14 +147,41 @@
 
 <div id="drop" hidden><p>Drop the photo to use it</p></div>
 
+<dialog id="share" aria-labelledby="share-h">
+  <h2 id="share-h">Share a link</h2>
+  <h3>Short link</h3>
+  <p>Easy to send, and chats show the finished picture. Your photos, words and recorded voice are stored on this site until the time below ends, or until you delete them. Anyone with the link can see them. Songs are not included.</p>
+  <div id="days" class="pills" role="radiogroup" aria-label="Keep it for"></div>
+  <button id="share-short" class="main">Make a short link</button>
+  <h3>Private link</h3>
+  <p>Nothing is stored, because the picture is inside the link itself. It is very long, so some chat apps may cut it. It holds one photo and no sound.</p>
+  <button id="share-long">Make a private link</button>
+  <div id="mine" hidden><h3>Your short links</h3><ul id="mine-list"></ul></div>
+  <button id="share-close" class="plain">Close</button>
+</dialog>
+
+<dialog id="friends" aria-labelledby="friends-h">
+  <h2 id="friends-h">Ask friends for words</h2>
+  <p id="friends-about">Send one link to everyone. Each person adds a line, and all their words build the picture. The words and the name are stored on this site for 30 days, or until you delete them. Your photo is not.</p>
+  <button id="friends-make" class="main">Make an invitation</button>
+  <div id="friends-on" hidden>
+    <label class="field" for="friends-link">Send this to your friends</label>
+    <div class="row"><input id="friends-link" type="text" readonly><button id="friends-copy" class="main">Copy</button></div>
+    <h3 id="friends-count" role="status"></h3>
+    <ul id="friends-list"></ul>
+    <label class="check"><input id="friends-use" type="checkbox" checked><span>Use their words in the picture</span></label>
+    <button id="friends-end">End the invitation and delete the words</button>
+  </div>
+  <p id="friends-said" role="status"></p>
+  <button id="friends-close" class="plain">Close</button>
+</dialog>
+
 <dialog id="site" aria-labelledby="site-h">
   <h2 id="site-h">Put it online as a website</h2>
   <p>You get one file, <b>index.html</b>. Your photo, words, message and music are all inside it. Anyone with the address can see it.</p>
   <label class="field" for="site-title">Page title</label>
   <input id="site-title" type="text" maxlength="80" value="My picture" autocomplete="off">
-  <label class="field" for="site-opening">First screen</label>
-  <input id="site-opening" type="text" dir="auto" maxlength="80" value="Someone made this for you" autocomplete="off" aria-describedby="opening-help">
-  <p id="opening-help">People tap Open, then the words fly in and any music starts. Leave it empty to start straight away.</p>
+  <p>To change the first screen people see, use First screen under Design.</p>
   <button id="site-get" class="main">Download index.html</button>
   <h3>Then publish it on one of these</h3>
   <dl>

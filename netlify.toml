@@ -1,4 +1,4 @@
-# Nothing to build: the "public" folder is the whole app.
+# Nothing to build: the "public" folder is the app. The small server part is in netlify/functions, where Netlify finds it by itself.
 [build]
   publish = "public"
 
