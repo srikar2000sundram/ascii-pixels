@@ -82,4 +82,8 @@ It needs a recent browser with WebGL 2, which means current Chrome, Edge, Safari
 - [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT) puts the video file together.
 - Typefaces, all under the SIL Open Font License: [Archivo](https://github.com/Omnibus-Type/Archivo), [Caveat](https://github.com/googlefonts/caveat), [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) and [Playfair Display](https://github.com/clauseggers/Playfair-Display).
 
-Their licences are next to the files, in `public/vendor` and `public/assets`. No licence has been chosen yet for the rest of the code.
+Their licences are next to the files, in `public/vendor` and `public/assets`.
+
+## Licence
+
+[MIT](LICENSE). You may use, change and share this code, even in paid products, as long as you keep the copyright notice. The typefaces and mp4-muxer keep their own licences.

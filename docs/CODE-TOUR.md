@@ -7,6 +7,7 @@ Every file, and where to change things. There is no build step: edit a file, sav
 ```text
 ASCII-PIXELS
 ├── README.md              start here
+├── LICENSE                what others may do with the code
 ├── docs/                  these explanations
 ├── public/                the app: the only folder that goes online
 │   ├── index.html         the app's page
