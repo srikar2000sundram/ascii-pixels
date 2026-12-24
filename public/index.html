@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Nothing may leave the page: connect-src 'none' means a photo cannot be uploaded anywhere, even by mistake. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ASCII Pixels: your words fly in and become your photo</title>
+<meta name="description" content="Choose a photo, type a name or a message, and watch your words fly in and build the picture. Download it as a video, a picture or a website. Your photo never leaves your device.">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd60a' d='M0 0h8v8H0z'/%3E%3Cpath fill='%2308090b' d='M1 5h2V3h2V1h2v6H1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <section class="work" aria-label="Your picture">
+    <canvas id="stage" role="img" aria-label="Preview"></canvas>
+    <p id="broken" hidden>This browser cannot draw the letters. Please open the page in a recent version of Chrome, Edge, Safari or Firefox.</p>
+    <button id="replay">Replay</button>
+  </section>
+
+  <section class="side" aria-label="Controls">
+    <h1>ASCII Pixels</h1>
+    <p class="intro">Your words fly in and become your photo. Both stay on your device.</p>
+    <button id="choose" class="main">Choose a photo</button>
+    <input id="file" type="file" accept="image/*" hidden>
+    <div class="write">
+      <label for="words">Build it from your words</label>
+      <input id="words" type="text" dir="auto" maxlength="160" placeholder="A name, a message, a song line" autocomplete="off" spellcheck="false" aria-describedby="words-help">
+      <p id="words-help">Any language. Leave it empty for keyboard characters.</p>
+      <div id="centre-row" hidden>
+        <label for="centre">Different words on the face</label>
+        <input id="centre" type="text" dir="auto" maxlength="60" placeholder="A name, if you like" autocomplete="off" spellcheck="false" aria-describedby="centre-help">
+        <p id="centre-help">If they miss the face, click it in the picture.</p>
+        <label id="reach-row" hidden><span>Face size</span><input id="reach" type="range" min="4" max="50"></label>
+      </div>
+      <h2 id="t-lettering">Lettering</h2>
+      <div id="lettering" class="pills" role="radiogroup" aria-labelledby="t-lettering"></div>
+      <label for="message">Message at the end</label>
+      <input id="message" type="text" dir="auto" maxlength="120" placeholder="Happy birthday, Maya" autocomplete="off">
+      <h2>Music</h2>
+      <button id="song-add">Add a song</button>
+      <input id="song-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden>
+      <div id="song" hidden>
+        <p id="song-name"></p>
+        <button id="song-play">Play</button><button id="song-remove">Remove</button>
+        <label for="song-at">Starts at <span id="song-time">0:00</span></label>
+        <input id="song-at" type="range" min="0" max="100" value="0">
+        <p class="fine">Only post songs you have the right to use.</p>
+      </div>
+    </div>
+
+    <div class="adjust">
+      <h2 id="t-ink">Letter colour</h2>
+      <div id="inks" class="pills" role="radiogroup" aria-labelledby="t-ink"></div>
+      <h2 id="t-shape">Shape</h2>
+      <div id="shapes" class="pills" role="radiogroup" aria-labelledby="t-shape"></div>
+      <details>
+      <summary>Fine-tune</summary>
+      <label><span>Letters</span><input id="columns" type="range" min="60" max="240" step="5"></label>
+      <label><span>Photo behind</span><input id="back" type="range" min="0" max="100"></label>
+      <label><span>Brightness</span><input id="light" type="range" min="0" max="100"></label>
+      <label><span>Quiet edges</span><input id="quiet" type="range" min="0" max="100" aria-describedby="quiet-help"></label>
+      <p id="quiet-help">Click the picture to pick its brightest part.</p>
+      <label><span>Zoom</span><input id="zoom" type="range" min="100" max="400" value="100"></label>
+      </details>
+    </div>
+
+    <div class="get">
+      <h2>Download</h2>
+      <div><button id="get-video" class="main">Video</button><button id="get-photo" class="main">Photo</button><button id="get-site" class="main">Website</button><button id="get-poster" class="main">Poster</button><button id="get-link" class="main">Link</button></div>
+      <p id="said" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<div id="drop" hidden><p>Drop the photo to use it</p></div>
+
+<dialog id="site" aria-labelledby="site-h">
+  <h2 id="site-h">Put it online as a website</h2>
+  <p>You get one file, <b>index.html</b>. Your photo, words, message and music are all inside it. Anyone with the address can see it.</p>
+  <label class="field" for="site-title">Page title</label>
+  <input id="site-title" type="text" maxlength="80" value="My picture" autocomplete="off">
+  <label class="field" for="site-opening">First screen</label>
+  <input id="site-opening" type="text" dir="auto" maxlength="80" value="Someone made this for you" autocomplete="off" aria-describedby="opening-help">
+  <p id="opening-help">People tap Open, then the words fly in and any music starts. Leave it empty to start straight away.</p>
+  <button id="site-get" class="main">Download index.html</button>
+  <h3>Then publish it on one of these</h3>
+  <dl>
+    <dt>Vercel</dt><dd>Open <a href="https://vercel.com/drop" target="_blank" rel="noopener">vercel.com/drop</a> and drop the file there.</dd>
+    <dt>Netlify</dt><dd>Put the file in an empty folder, open <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> and drop the folder there.</dd>
+    <dt>GitHub</dt><dd>Upload the file to a new public repository, then choose the main branch under Settings, Pages.</dd>
+  </dl>
+  <button id="site-close" class="plain">Close</button>
+</dialog>
+
+<script src="js/engine.js"></script>
+<script src="js/sample.js"></script>
+<script src="vendor/mp4-muxer.js"></script>
+<script src="js/page.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

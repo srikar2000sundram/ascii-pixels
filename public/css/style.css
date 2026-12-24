@@ -1,0 +1,72 @@
+/* the page is the same black as the picture, so letters seem to come from the page itself */
+:root{color-scheme:dark;--ground:#08090b;--panel:#16181c;--raised:#25282e;--ink:#f3f3ef;--quiet:#a9aeb5;--mark:#ffd60a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--ground)}
+body{margin:0;color:var(--ink);font:400 16px/1.45 Archivo,"Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:27px;font-weight:800;font-stretch:125%;line-height:1;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600;line-height:1.2}
+button,input{font:inherit;color:inherit}
+button{min-height:46px;padding:0 18px;border:0;border-radius:4px;background:var(--raised);font-weight:600;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button:hover{background:#343840}
+.main{background:var(--ink);color:#0c0d0f}.main:hover{background:#fff}
+#choose{background:var(--mark);min-height:54px;font-size:18px;font-weight:700}#choose:hover{background:#ffe254}
+.plain{background:none;padding:0;text-decoration:underline;text-underline-offset:4px;font-weight:500;justify-self:start}.plain:hover{background:none;text-decoration-thickness:2px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #6fb3ff;outline-offset:3px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink);cursor:pointer}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 384px;height:100dvh}
+.work{position:relative;overflow:hidden}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage.moves{cursor:grab}#stage.moves:active{cursor:grabbing}
+#replay{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#25282ee6}#replay:hover{background:#3b4048}
+#broken{position:absolute;inset:0;margin:auto;height:max-content;max-width:26em;text-align:center;padding:20px}
+
+.side{overflow-y:auto;background:var(--panel);padding:26px 24px 0;display:flex;flex-direction:column;gap:16px}
+.intro{color:var(--quiet);margin-top:-6px;text-wrap:pretty}
+.write{display:grid;gap:8px}.write label{font-weight:600;font-size:15px}.write p,.adjust p{font-size:14px;line-height:1.35;color:var(--quiet)}
+.write input[type=text]{min-height:48px}.write input::placeholder{color:#9aa0a8;opacity:1}
+.adjust{display:grid;gap:8px;margin-top:8px}
+.adjust h2:not(:first-child){margin-top:10px}
+.write h2,.write input+label,.write p+label{margin-top:8px}
+#centre-row{display:grid;gap:8px;margin-top:8px}#reach-row{display:grid;grid-template-columns:112px 1fr;align-items:center;margin:0}#lettering{gap:5px}#lettering label{padding:0 8px;font-size:14px}
+#song{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px 8px}#song-name{color:var(--ink);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#song button{min-height:44px;padding:0 14px}#song label{margin:0}#song input{grid-column:2/4;min-height:44px}.write #song .fine{grid-column:1/-1}
+summary{min-height:44px;display:list-item;align-content:center;font-weight:600;font-size:15px;cursor:pointer}
+.adjust details>label{margin:-3px 0;display:grid;grid-template-columns:112px 1fr;align-items:center;font-weight:600;font-size:15px}
+#inks{gap:5px}#inks label{padding:0 7px;gap:5px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:4px;background:var(--raised);font-weight:600;font-size:15px;cursor:pointer}
+.pills input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pills label:hover{background:#343840}
+.pills label:has(:checked){background:var(--mark);color:#0c0d0f}
+.pills label:has(:focus-visible){outline:3px solid #6fb3ff;outline-offset:3px}
+.chips{display:flex}.chips i{width:14px;height:14px;border-radius:50%;margin-left:-5px;box-shadow:0 0 0 1.5px #16181c}.chips i:first-child{margin-left:0}
+/* the downloads stay in view while the controls scroll behind them */
+.get{position:sticky;bottom:0;z-index:1;margin-top:auto;display:grid;gap:10px;padding:14px 0 max(20px,env(safe-area-inset-bottom));background:var(--panel)}
+.get div{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.get div button{grid-column:span 2}.get div button:nth-child(n+4){grid-column:span 3;min-height:42px;background:var(--raised);color:var(--ink)}.get div button:nth-child(n+4):hover{background:#343840}.get button{padding:0 6px}
+#said{font-size:15px;line-height:1.35;color:var(--quiet)}#said:empty{display:none}
+#said button{min-height:44px;margin-left:10px;padding:0 14px;color:var(--ink)}
+
+#drop{position:fixed;inset:12px;z-index:9;display:grid;place-items:center;border:3px dashed #0c0d0f;border-radius:10px;background:#ffd60aee;color:#0c0d0f;pointer-events:none;font-size:clamp(24px,4vw,44px);font-weight:800;font-stretch:120%;text-align:center}
+
+dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:26px;border:0;border-radius:10px;background:var(--panel);color:var(--ink)}
+dialog[open]{display:grid;gap:14px}
+dialog::backdrop{background:#000000b3}
+#opening-help{font-size:14px;color:var(--quiet);margin-top:-6px}
+dialog h2{font-size:23px;font-weight:700}dialog h3{font-size:16px;margin-top:8px}
+dialog input,.write input[type=text]{width:100%;min-height:46px;padding:0 12px;border:1.5px solid #6d747d;border-radius:4px;background:var(--ground)}
+.field{font-weight:600;margin-bottom:-8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px}dt{font-weight:700}
+a{color:inherit;text-underline-offset:3px}
+
+@media(max-width:820px){
+  main{display:block;height:auto}
+  .work{height:62dvh;position:sticky;top:0;z-index:1}
+  .side{position:relative;z-index:2;overflow:visible;padding:20px 18px max(24px,env(safe-area-inset-bottom));border-radius:14px 14px 0 0}
+  h1{font-size:23px}
+  .get{position:static;margin-top:8px;padding-bottom:0}
+}
+@media(max-width:820px) and (max-height:520px){.work{height:86dvh;position:relative}}
