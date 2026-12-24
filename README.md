@@ -59,7 +59,7 @@ In one breath: the app looks at how bright each part of your photo is, lays your
 | Read this | If you want |
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | The pictures: what the parts are and how they connect |
-| [High-level design](docs/HLD.md) | The reasons: what it must do, how, and why it was built this way |
+| [High-level design](docs/HLD.md) | The whole design on one page, with diagrams: what it must do, how, and why it was built this way |
 | [Code tour](docs/CODE-TOUR.md) | To change something: every file explained, with a "where do I change…" list |
 
 ## Which browsers?

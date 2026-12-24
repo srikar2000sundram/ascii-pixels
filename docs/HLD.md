@@ -1,6 +1,6 @@
 # High-level design
 
-What ASCII Pixels must do, how it does it, and why these choices were made. For the pictures, see [Architecture](ARCHITECTURE.md).
+What ASCII Pixels must do, how it does it, and why these choices were made. For step-by-step diagrams of the video and the shared link, see [Architecture](ARCHITECTURE.md).
 
 ## 1. The goal
 
@@ -21,11 +21,51 @@ Anyone can turn a photo into an animation in which their own words fly in and bu
 - edit photos beyond cropping, brightness and contrast
 - put music in shared links
 
-## 2. The main idea
+## 2. The system at a glance
+
+Read it from top to bottom. Everything inside the large box runs on the visitor's own device.
+
+```mermaid
+flowchart TD
+    U(["Visitor"]) -->|"photo, words, message, song"| UI
+    HOST["Web host<br/>only hands over the app's files"] -.->|"files"| DEVICE
+    subgraph DEVICE["The visitor's browser"]
+        UI["Part 1<br/>Screen and controls<br/>index.html, app.js"]
+        ENG["Part 2<br/>Drawing engine<br/>engine.js"]
+        OUT["Part 3<br/>Download maker<br/>export.js"]
+        PAGE["Part 4<br/>Page people receive<br/>page.js, view.html, view.js"]
+        GPU["Graphics chip<br/>WebGL 2"]
+        COD["Browser's video and sound encoders<br/>WebCodecs"]
+        UI -->|"draw this moment"| ENG
+        UI -->|"make a file"| OUT
+        OUT -->|"draw this moment"| ENG
+        OUT -->|"compress"| COD
+        OUT -->|"put inside a website"| PAGE
+        PAGE -->|"draw this moment"| ENG
+        ENG --> GPU
+    end
+    OUT --> FILES(["Video, Photo, Poster, Website, Link"])
+```
+
+| Part | Its one job |
+| --- | --- |
+| Part 1: Screen and controls | Takes what the visitor chooses and shows the live preview |
+| Part 2: Drawing engine | Draws any moment of the animation |
+| Part 3: Download maker | Turns moments into files |
+| Part 4: Page people receive | Plays the animation for someone who opens a website or link |
+
+## 3. The main idea
 
 There is one engine and it can draw any moment of the animation on request: "show me second 4.2". The preview asks for the current moment 60 times a second. The video asks for 390 moments in order. The photo and poster ask for one finished moment. Nothing is drawn by a second, slightly different piece of code.
 
-## 3. How each part works
+## 4. How each part works
+
+```mermaid
+flowchart LR
+    P["Photo"] --> P1["Shrink it and<br/>measure brightness"] --> P2["Find the face"] --> SEAT
+    W["Words"] --> W1["Draw each word<br/>once"] --> W2["Store the distance<br/>to each letter's edge"] --> SEAT
+    SEAT["Give every letter<br/>its place"] --> FLY["Work out where each<br/>letter is right now"] --> COL["Colour it from<br/>the photo"] --> PIC["One finished<br/>moment"]
+```
 
 ### Preparing the photo
 
@@ -50,6 +90,12 @@ The graphics chip moves all letters at once. Each letter's position is calculate
 
 ### The video's timeline
 
+```mermaid
+flowchart LR
+    A["0 to 1.1 s<br/>Finished picture"] --> B["1.1 to 3.0 s<br/>Words fly apart"] --> C["3.0 to 8.6 s<br/>Words build the picture"] --> D["8.8 to 10.2 s<br/>Message appears"] --> E["10.2 to 13 s<br/>Everything holds"]
+    E -->|"loops"| A
+```
+
 | Seconds | What is on screen |
 | --- | --- |
 | 0 to 1.1 | The finished picture, so the preview image in chat apps is not black |
@@ -68,7 +114,7 @@ The graphics chip moves all letters at once. Each letter's position is calculate
 | Website | One HTML file with the photo, the drawn words, up to 90 seconds of the song and a copy of the engine inside it |
 | Link | A photo shrunk to a few kilobytes, plus the words and settings, written into the address after `#` |
 
-## 4. Decisions and their price
+## 5. Decisions and their price
 
 | Decision | Why | What it costs |
 | --- | --- | --- |
@@ -78,14 +124,25 @@ The graphics chip moves all letters at once. Each letter's position is calculate
 | The saved website contains drawn words, not fonts | Any language looks right on any device | The words cannot be edited in the saved file |
 | One engine for everything | Preview and downloads always match | `engine.js` is a dense file |
 
-## 5. Privacy and safety
+## 6. Privacy and safety
 
 - **Nothing can be sent.** Each page has a Content Security Policy with `connect-src 'none'`, and only scripts that come with the site may run.
 - **Links are not trusted.** `view.js` limits every number and text length it reads from a link, and shows text as text, never as code.
 - **Cut-off links are noticed.** The link stores the size of its photo, so a shortened link gives a clear message.
 - **Limits.** Anyone with a link or a published website can see what is in it. A web host may also add its own script to pages; Netlify does this on its free plan.
 
-## 6. When something fails
+## 7. When something fails
+
+The app checks what the browser can do and always tries a simpler way before giving up.
+
+```mermaid
+flowchart TD
+    S["Visitor presses Video"] --> Q1{"Can the browser<br/>compress video itself?"}
+    Q1 -->|"yes"| V1["Make it picture by picture<br/>best quality"]
+    Q1 -->|"no, or it fails"| Q2{"Can it record<br/>the screen drawing?"}
+    Q2 -->|"yes"| V2["Play the animation once<br/>and record it"]
+    Q2 -->|"no"| V3["Explain it, and offer<br/>photo and website instead"]
+```
 
 | Problem | What happens |
 | --- | --- |
@@ -96,7 +153,7 @@ The graphics chip moves all letters at once. Each letter's position is calculate
 | Not enough memory for a poster | A smaller poster is made |
 | The visitor prefers reduced motion | The finished picture is shown at once |
 
-## 7. Limits and ideas
+## 8. Limits and ideas
 
 - Songs must be under 15 minutes, because the whole song is held in memory while choosing where it starts.
 - Emoji inside the picture become single-colour shapes. In the closing message they keep their colours.
@@ -104,7 +161,7 @@ The graphics chip moves all letters at once. Each letter's position is calculate
 - Short links would need photos to be stored on a server, with running costs and a way to delete them.
 - Several photos, one after another, would be the next large feature.
 
-## 8. Words used here
+## 9. Words used here
 
 | Word | Meaning |
 | --- | --- |
