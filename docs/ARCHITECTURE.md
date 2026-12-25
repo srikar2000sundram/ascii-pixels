@@ -127,6 +127,10 @@ sequenceDiagram
     Sender->>Friend: sends the address
     Friend->>Srv: opens it
     Srv-->>Friend: the page, then the picture
+    opt anyone presses Report
+        Friend->>Srv: the reason
+        Srv->>Store: marks it as hidden, for everyone
+    end
     opt the sender presses Delete
         Sender->>Srv: the secret key
         Srv->>Store: removes everything

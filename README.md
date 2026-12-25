@@ -64,7 +64,7 @@ If the site has no server part, **Link** makes a private link.
 
 Your photo, words and sound stay on your own device. The browser makes everything there, including finding the person in the photo. There are two exceptions, and both happen only when you press their button:
 
-- **Short link** stores your photos, words and recorded voice on the site until the date you choose, or until you delete them. The delete button is under **Link**, in the same browser that made the link.
+- **Short link** stores your photos, words and recorded voice on the site until the date you choose, or until you delete them. The delete button is under **Link**, in the same browser that made the link. Anyone who opens the link can press **Report**, which hides it from everyone at once.
 - **Ask friends for words** stores the name and your friends' lines for 30 days, or until you delete them. Your photo is not stored.
 
 Anyone who has a link can see what is in it, whichever kind it is. The same is true of a **Website** once you put it online.
@@ -119,6 +119,7 @@ It needs a recent browser with WebGL 2, which means current Chrome, Edge, Safari
 | The name misses the face | Click the face in the picture |
 | "This link is incomplete" | An app cut the private link short. Make a short link, or send the video |
 | "This picture is no longer here" | The short link has ended, or its maker deleted it |
+| "This picture was reported and is hidden" | Someone pressed **Report** on it. Whoever runs the site can [show it again](docs/HLD.md#8-if-you-run-your-own-copy) |
 | There is no **Ask friends for words** button | This copy of the site has no server part |
 | "The microphone is not available" | Allow the microphone for this site in the browser |
 | The website has no sound at first | Browsers only allow sound after a tap. Press **Open** or **Sound on** |

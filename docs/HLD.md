@@ -154,6 +154,7 @@ flowchart TD
     C --> D["Visitor's browser keeps<br/>a secret key"]
     C --> E{"What happens next?"}
     E -->|"the date passes"| F["A daily clean-up<br/>removes it"]
+    E -->|"someone presses Report"| H["It is hidden from everyone<br/>until its date"]
     E -->|"the visitor presses Delete"| G["The key is checked<br/>and it is removed"]
 ```
 
@@ -162,6 +163,7 @@ flowchart TD
 | Decision | Why | What it costs |
 | --- | --- | --- |
 | The server part is small and optional | The app stays private and works on any host | Two kinds of link to explain |
+| One report hides a picture at once | Harm stops without anyone having to watch the site | Someone with the link can hide a picture as a joke. The maker can make a new link |
 | No accounts: a secret key in the browser proves who made a link | Nothing to sign up for, no passwords to protect | If the browser's data is cleared, a link can no longer be deleted by hand. It still ends on its date |
 | Finding the person happens on the device | The photo is not uploaded for it | About 360 KB to load, the first time it is used |
 | No framework or build step | The files you read are the files that run | Fewer ready-made parts |
@@ -206,8 +208,9 @@ flowchart TD
 
 With the server part, your site stores photos, voices and words from people you do not know. Before many people use it:
 
-- **Give people a way to report something.** There is no report button yet.
-- **Know how to remove something.** In Netlify, open the project's **Blobs** and the store `gifts`. A link that ends in `/g/ABC` is stored as `gift/ABC` and `preview/ABC`. Delete both.
+- **Reports work by themselves.** Every short link has a **Report** button. One report hides the picture from everyone at once, and it is deleted on its normal date. You do not have to do anything, but you are not sent a message either.
+- **Look at the reports now and then.** In Netlify, open the project's **Blobs** and the store `gifts`. Each report is an entry named `report/ABC`, with the reason. If a report was a joke, delete that entry and the picture is back.
+- **Know how to remove something yourself.** In the same place, a link that ends in `/g/ABC` is stored as `gift/ABC` and `preview/ABC`. Delete both.
 - **Check the privacy rules where you live,** and say on the page who runs the site.
 - **Watch the usage.** Storage and traffic count towards your Netlify plan.
 
@@ -220,7 +223,7 @@ To avoid all of this, publish only the `public` folder. Then nothing is stored.
 - Tested in Chrome on Windows only. Safari, Firefox and real phones come next. The server part has been tested on a local server, not yet on Netlify.
 - Videos with several photos are large: about 57 MB for three.
 - An invitation holds 60 lines, and a picture uses the first 1,600 characters of all words together.
-- Ideas: a report button, smaller videos, printed posters by post.
+- Ideas: an email when something is reported, smaller videos, printed posters by post.
 
 ## 10. Words used here
 

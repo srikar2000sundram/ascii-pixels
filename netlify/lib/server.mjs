@@ -27,14 +27,14 @@ async function body(request) { // at most 5.5 MB, counted while reading
 async function read(store, name, now) { const t = await store.get(name); if (!t) return null; const d = JSON.parse(t); return d.expires > now ? d : null; }
 const allowed = async (request, doc) => !!doc && await hash(request.headers.get('x-key') || '') === doc.key;
 async function remove(store, type, id, expires) { // a gift or a group, with everything that belongs to it
-  for (const name of [...await store.list(`line/${id}/`), `${type}/${id}`, `preview/${id}`]) await store.delete(name);
+  for (const name of [...await store.list(`line/${id}/`), `${type}/${id}`, `preview/${id}`, `report/${id}`]) await store.delete(name);
   if (expires) await store.delete(`expire/${dayOf(expires)}/${type}/${id}`);
 }
 
 export async function handle(request, store, now = Date.now()) {
   try {
     const url = new URL(request.url), [area, what, id, more, line] = url.pathname.split('/').filter(Boolean), method = request.method;
-    if (area === 'g' && method === 'GET') return page(await read(store, `gift/${good(what)}`, now), what, url.origin);
+    if (area === 'g' && method === 'GET') { const gift = await read(store, `gift/${good(what)}`, now); return page(gift && !await store.get(`report/${what}`) ? gift : null, what, url.origin); }
     if (area !== 'api') return no(404, 'Not found');
     if (what === 'status') return json({ ok: 1 });
     if (id && !good(id)) return no(404, 'Not found');
@@ -51,9 +51,15 @@ export async function handle(request, store, now = Date.now()) {
     }
     if (what === 'gifts' && id) {
       const gift = await read(store, `gift/${id}`, now); if (!gift) return no(404, 'This picture is no longer here.');
-      if (method === 'GET' && more === 'preview.jpg') { const p = await store.get(`preview/${id}`); return p ? new Response(Buffer.from(p, 'base64'), { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } }) : no(404, 'Not found'); }
-      if (method === 'GET' && !more) { const { key, ...rest } = gift; return json(rest); }
       if (method === 'DELETE' && !more) { if (!await allowed(request, gift)) return no(403, 'Only the person who made this link can delete it.'); await remove(store, 'gift', id, gift.expires); return json({ ok: 1 }); }
+      // One report hides a picture from everyone at once. Whoever runs the site can show it again by deleting the entry report/ID.
+      if (await store.get(`report/${id}`)) return no(410, 'This picture was reported and is hidden.');
+      if (method === 'POST' && more === 'report') {
+        const d = await body(request), why = ['me', 'harm', 'other'].includes(d?.why) ? d.why : ''; if (!why) return no(400, 'Choose a reason first.');
+        await store.set(`report/${id}`, JSON.stringify({ why, note: text(d.note, 300), at: new Date(now).toISOString() })); console.log('Reported', id, why); return json({ ok: 1 }, 201);
+      }
+      if (method === 'GET' && more === 'preview.jpg') { const p = await store.get(`preview/${id}`); return p ? new Response(Buffer.from(p, 'base64'), { headers: { 'content-type': 'image/jpeg', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } }) : no(404, 'Not found'); }
+      if (method === 'GET' && !more) { const { key, ...rest } = gift; return json(rest); }
     }
 
     if (what === 'groups' && !id && method === 'POST') {
