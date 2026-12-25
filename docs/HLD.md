@@ -173,7 +173,7 @@ flowchart TD
 
 ## 6. Privacy and safety
 
-- **Data can only go to the site itself.** Each page has a Content Security Policy. The app may contact its own site and nowhere else (`connect-src 'self'`), and does so only to ask whether the server part exists, and for short links and friends' words. The page for private links may contact nobody (`connect-src 'none'`). Only scripts that come with the site may run.
+- **Data can only go to the site itself.** Each page has a Content Security Policy. The app may contact its own site and nowhere else (`connect-src 'self'`), and does so only to ask whether the server part exists, and for short links and friends' words. The page for private links may contact nobody (`connect-src 'none'`). Only scripts that come from the site's own address may run. On free plans Netlify adds a small badge script of its own there.
 - **Links are not trusted.** `clean` in `engine.js` and `view.js` limit every number, colour and text length read from a link, and text is shown as text, never as code.
 - **Uploads are not trusted.** The server part accepts at most 5.5 MB, recognises pictures and sound by how the file begins, and limits how often one address can ask.
 - **Names cannot be guessed.** A short link has 16 random characters. Only a scrambled form of the delete key is stored.
@@ -220,7 +220,7 @@ To avoid all of this, publish only the `public` folder. Then nothing is stored.
 
 - Songs must be under 15 minutes, because the whole song is held in memory while choosing where it starts.
 - Emoji inside the picture become single-colour shapes. In the closing message they keep their colours.
-- Tested in Chrome on Windows only. Safari, Firefox and real phones come next. The server part has been tested on a local server, not yet on Netlify.
+- Tested in Chrome on Windows only. Safari, Firefox and real phones come next. The server part has been tested on Netlify.
 - Videos with several photos are large: about 57 MB for three.
 - An invitation holds 60 lines, and a picture uses the first 1,600 characters of all words together.
 - Ideas: an email when something is reported, smaller videos, printed posters by post.

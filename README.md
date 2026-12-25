@@ -4,7 +4,7 @@
 
 Choose a photo. Type a name, a message or a line from a song. Thousands of tiny letters fly across the screen, each one lands in its own place, and together they become the photo.
 
-**Try it now: [eloquent-cranachan-d716b5.netlify.app](https://eloquent-cranachan-d716b5.netlify.app)** (updated by hand, so it can be a step behind this page)
+**Try it now: [eloquent-cranachan-d716b5.netlify.app](https://eloquent-cranachan-d716b5.netlify.app)**
 
 ![The words scattered, then flying in, then forming a picture of a hot-air balloon](docs/images/flight.jpg)
 
@@ -107,7 +107,7 @@ In one breath: the app looks at how bright each part of your photo is, lays your
 
 ## Which browsers?
 
-It needs a recent browser with WebGL 2, which means current Chrome, Edge, Safari or Firefox. It has been tested in Chrome on Windows, at desktop and phone screen sizes. Safari, Firefox and real phones have not been tested yet, and neither has the server part on Netlify itself: it has been tested with the local server.
+It needs a recent browser with WebGL 2, which means current Chrome, Edge, Safari or Firefox. It has been tested in Chrome on Windows, at desktop and phone screen sizes. Safari, Firefox and real phones have not been tested yet. Short links, reports and friends' words have been tested on the live Netlify site.
 
 ## If something goes wrong
 
